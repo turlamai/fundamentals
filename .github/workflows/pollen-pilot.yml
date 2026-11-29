@@ -35,6 +35,8 @@ jobs:
           test -s index.html
           for f in ch/*.html.pmd; do test -s "${f%.pmd}"; done
           test "$(find ch -name '*.html.pmd' | wc -l)" -eq "$(find ../chapters -name '*.md' | wc -l)"
+      - name: Verify rendered chapters and index
+        run: racket pollen-pilot/verify.rkt
       - uses: actions/upload-artifact@v4
         with:
           name: pollen-preview
