@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/path racket/list racket/string racket/runtime-path json)
+(require racket/file racket/path racket/list racket/string racket/runtime-path json "tables.rkt")
 (define-runtime-path pilot ".")
 (define chapters (build-path pilot 'up "chapters"))
 (define output (build-path pilot "ch"))
@@ -15,7 +15,7 @@
     (define source (file->string (build-path chapters p)))
     (define heading (regexp-match #px"(?m:^# +([^\r\n]+))" source))
     (unless heading (error 'stage "Missing title in ~a" name))
-    (define escaped (string-replace source "◊" "◊|\"◊\"|"))
+    (define escaped (string-replace (publication-tables source) "◊" "◊|\"◊\"|"))
     (display-to-file (string-append "#lang pollen\n" escaped)
                      (build-path output (string-append slug ".html.pmd"))
                      #:exists 'truncate/replace)
