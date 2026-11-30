@@ -1,0 +1,45 @@
+name: Pollen production Pages build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pollen-production-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Racket and Pollen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y racket
+          raco pkg install --auto --batch pollen
+      - name: Render publication
+        run: |
+          racket pollen-pilot/stage.rkt
+          cd pollen-pilot
+          raco pollen render index.html.pm
+          for f in ch/*.html.pmd; do raco pollen render "$f"; done
+      - name: Assemble and verify publication
+        run: |
+          cp -a assets pollen-pilot/
+          cp docs/CNAME docs/og.png pollen-pilot/
+          racket pollen-pilot/verify.rkt
+          mkdir -p dist/ch
+          cp pollen-pilot/index.html pollen-pilot/style.css pollen-pilot/chapters.js pollen-pilot/reader.js dist/
+          cp -a pollen-pilot/assets dist/
+          cp pollen-pilot/CNAME pollen-pilot/og.png dist/
+          for f in pollen-pilot/ch/*.html.pmd; do cp "${f%.pmd}" dist/ch/; done
+          test "$(find dist/ch -name '*.html' | wc -l)" -eq "$(find chapters -name '*.md' | wc -l)"
+          touch dist/.nojekyll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pollen-production-site
+          path: dist/
+          include-hidden-files: true
