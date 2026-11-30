@@ -44,3 +44,21 @@
                        (build-path (path-only page) url)))
     (check (file-exists? (simplify-path target)) "Broken chapter link ~a in ~a" url page)))
 (displayln "Rendered local image and chapter link audit passed.")
+
+;; Preserve the editorial question-count gate from the retired verifier.
+(check (= 50 (length (regexp-match* #px"(?m:^\\d+\\. )" (file->string "chapters/24-50-questions.md"))))
+       "Expected exactly 50 review questions")
+;; Every legacy route must point to a current chapter, not another redirect.
+(define current-pages (map (lambda (entry) (string-append (hash-ref entry 'slug) ".html")) entries))
+(define legacy-pages
+  (filter (lambda (p)
+            (and (regexp-match? #rx"[.]html$" (path->string p))
+                 (not (equal? (path->string p) "template.html"))
+                 (not (member (path->string p) current-pages))))
+          (directory-list (build-path root "ch"))))
+(check (= 18 (length legacy-pages)) "Expected 18 legacy chapter routes")
+(for ([p (in-list legacy-pages)])
+  (define html (file->string (build-path root "ch" p)))
+  (define redirect (regexp-match #px"http-equiv=\"refresh\" content=\"0;url=([^\"]+)\"" html))
+  (check (and redirect (member (cadr redirect) current-pages)) "Invalid legacy redirect: ~a" p))
+(displayln "Verified all legacy redirects and 50 review questions.")
