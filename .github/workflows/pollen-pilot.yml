@@ -22,6 +22,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y racket
       - name: Install Pollen
         run: raco pkg install --auto --batch pollen
+      - name: Verify table conversion module
+        run: raco test pollen-pilot/tables.rkt
       - name: Check reader JavaScript syntax
         run: node --check pollen-pilot/reader.js
       - name: Stage chapters
