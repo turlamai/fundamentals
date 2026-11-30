@@ -35,6 +35,11 @@ jobs:
           test -s index.html
           for f in ch/*.html.pmd; do test -s "${f%.pmd}"; done
           test "$(find ch -name '*.html.pmd' | wc -l)" -eq "$(find ../chapters -name '*.md' | wc -l)"
+      - name: Preserve original book assets
+        run: |
+          cp -a assets pollen-pilot/
+          cp docs/CNAME docs/og.png pollen-pilot/
+          diff -qr assets pollen-pilot/assets
       - name: Verify rendered chapters and index
         run: racket pollen-pilot/verify.rkt
       - name: Browser reader smoke test
@@ -58,5 +63,8 @@ jobs:
             pollen-pilot/style.css
             pollen-pilot/chapters.js
             pollen-pilot/reader.js
+            pollen-pilot/assets/
+            pollen-pilot/CNAME
+            pollen-pilot/og.png
             pollen-pilot/ch/*.html
             !pollen-pilot/ch/template.html
