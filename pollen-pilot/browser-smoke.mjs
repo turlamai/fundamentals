@@ -10,6 +10,10 @@ try {
   const links = page.locator('#book-toc a');
   await links.first().waitFor();
   assert.equal(await links.count(),28);
+  assert.equal(await page.evaluate(()=>document.characterSet),'UTF-8');
+  assert.deepEqual(await page.locator('.reader-settings select').first().locator('option').allTextContents(), ['跟随系统','浅色','深色']);
+  assert.deepEqual(await page.locator('.reader-settings select').nth(1).locator('option').allTextContents(), ['标准','大','特大']);
+  assert.equal(await page.locator('#book-count').textContent(), '28 个章节');
   const firstTitle = await links.first().innerText();
   await page.locator('#book-search').fill(firstTitle);
   assert.ok(await links.count() > 0);
