@@ -68,3 +68,10 @@ jobs:
             pollen-pilot/og.png
             pollen-pilot/ch/*.html
             !pollen-pilot/ch/template.html
+      - name: Upload visual review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-review
+          path: pollen-pilot/visual-review/
+          if-no-files-found: warn
