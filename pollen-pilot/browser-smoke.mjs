@@ -27,6 +27,22 @@ try {
   await page.getByText('继续阅读：',{exact:false}).first().waitFor();
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  // Visit all published chapters on mobile and verify images actually load.
+  const chapters = await page.evaluate(()=>window.BOOK_CHAPTERS);
+  const failures = [];
+  for (const chapter of chapters) {
+    const response = await page.goto(new URL(chapter.url, 'http://127.0.0.1:8765/').href);
+    if (!response?.ok()) failures.push(chapter.slug + ': HTTP ' + response?.status());
+    const broken = await page.locator('main img').evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode().catch(()=>{})));
+      return images.filter(img => !img.complete || img.naturalWidth === 0).map(img => img.getAttribute('src'));
+    });
+    for (const src of broken) failures.push(chapter.slug + ': broken image ' + src);
+    if (await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth)) {
+      failures.push(chapter.slug + ': horizontal page overflow at mobile width');
+    }
+  }
+  assert.deepEqual(failures, [], 'All chapters must load without broken images or mobile page overflow');
   assert.deepEqual(errors,[]);
   console.log('Reader browser smoke checks passed');
 } finally { await browser.close(); }
