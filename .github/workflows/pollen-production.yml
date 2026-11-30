@@ -35,8 +35,12 @@ jobs:
           cp pollen-pilot/index.html pollen-pilot/style.css pollen-pilot/chapters.js pollen-pilot/reader.js dist/
           cp -a pollen-pilot/assets dist/
           cp pollen-pilot/CNAME pollen-pilot/og.png dist/
-          for f in pollen-pilot/ch/*.html.pmd; do cp "${f%.pmd}" dist/ch/; done
-          test "$(find dist/ch -name '*.html' | wc -l)" -eq "$(find chapters -name '*.md' | wc -l)"
+          for f in pollen-pilot/ch/*.html; do
+            test "$(basename "$f")" = template.html || cp "$f" dist/ch/
+          done
+          test "$(find dist/ch -name '*.html' | wc -l)" -eq 46
+          for f in chapters/*.md; do test -s "dist/ch/$(basename "${f%.md}").html"; done
+          test "$(grep -l 'http-equiv="refresh"' dist/ch/*.html | wc -l)" -eq 18
           touch dist/.nojekyll
       - uses: actions/upload-artifact@v4
         with:
