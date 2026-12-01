@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/path racket/string racket/list json)
+(require racket/file racket/path racket/string racket/list json "tables.rkt")
 (define root (simplify-path (path->complete-path "pollen-pilot")))
 (define js (file->string (build-path root "chapters.js")))
 (define m (regexp-match #px"(?s:window[.]BOOK_CHAPTERS = (.*);\\s*$)" js))
@@ -62,3 +62,17 @@
   (define redirect (regexp-match #px"http-equiv=\"refresh\" content=\"0;url=([^\"]+)\"" html))
   (check (and redirect (member (cadr redirect) current-pages)) "Invalid legacy redirect: ~a" p))
 (displayln "Verified all legacy redirects and 50 review questions.")
+
+;; Audit real HTML output, not merely the converter's intermediate string.
+(define table-total 0)
+(for ([entry (in-list entries)])
+  (define slug (hash-ref entry 'slug))
+  (define page (build-path root (hash-ref entry 'url)))
+  (define expected (publication-tables (hash-ref entry 'text)))
+  (define html (file->string page))
+  (define count (length (regexp-match* #rx"<table>" expected)))
+  (define actual (length (regexp-match* #px"<table(?:\\s|>)" html)))
+  (check (>= actual count) "Missing rendered tables in ~a: expected at least ~a, got ~a" slug count actual)
+  (set! table-total (+ table-total count)))
+(check (> table-total 0) "No source tables audited")
+(printf "Verified rendered table presence for ~a tables across ~a content pages.\n" table-total (length entries))
