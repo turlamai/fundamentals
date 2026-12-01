@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 const browser = await chromium.launch({headless:true});
 try {
+  const staticPage = await browser.newPage({javaScriptEnabled:false});
+  await staticPage.goto('http://127.0.0.1:8765/');
+  assert.equal(await staticPage.locator('#book-toc a').count(),28,'Static homepage must expose all chapters without JavaScript');
+  const staticLink = staticPage.locator('#book-toc a').first();
+  await staticLink.click();
+  assert.ok(await staticPage.locator('main h1').count());
+  await staticPage.close();
   const page = await browser.newPage({viewport:{width:1280,height:800}});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

@@ -56,3 +56,15 @@
   (display-to-file
    (format "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=~a\"><link rel=\"canonical\" href=\"~a\"><title>章节已迁移</title></head><body><p>章节已迁移。<a href=\"~a\">继续阅读</a></p></body></html>" destination destination destination)
    (build-path output (car alias)) #:exists 'truncate/replace))
+
+;; Generate a static directory fragment from the same chapter index.
+(define (toc-escape s)
+  (string-replace (string-replace (string-replace (string-replace s "&" "&amp;") "<" "&lt;") ">" "&gt;") "\"" "&quot;"))
+(call-with-output-file (build-path pilot "static-toc.html")
+  (lambda (out)
+    (display "<ol>" out)
+    (for ([entry (in-list entries)])
+      (fprintf out "<li><a href=\"~a\">~a</a></li>"
+               (toc-escape (hash-ref entry 'url)) (toc-escape (hash-ref entry 'title))))
+    (display "</ol>" out))
+  #:exists 'truncate/replace)
