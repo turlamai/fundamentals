@@ -76,3 +76,12 @@
   (set! table-total (+ table-total count)))
 (check (> table-total 0) "No source tables audited")
 (printf "Verified rendered table presence for ~a tables across ~a content pages.\n" table-total (length entries))
+
+;; The production build must also reject missing static homepage navigation.
+(define home-html (file->string (build-path root "index.html")))
+(define home-toc (regexp-match #px"(?s:<nav id=\"book-toc\"[^>]*>(.*?)</nav>)" home-html))
+(check home-toc "Missing static homepage directory")
+(for ([entry (in-list entries)])
+  (check (string-contains? (cadr home-toc) (string-append "href=\"" (hash-ref entry 'url) "\""))
+         "Missing static homepage chapter link: ~a" (hash-ref entry 'slug)))
+(printf "Verified all ~a static homepage chapter links.\n" (length entries))

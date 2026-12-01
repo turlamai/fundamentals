@@ -68,3 +68,21 @@
                (toc-escape (hash-ref entry 'url)) (toc-escape (hash-ref entry 'title))))
     (display "</ol>" out))
   #:exists 'truncate/replace)
+
+;; Insert literal HTML into the homepage template before Pollen evaluates it.
+;; This avoids relying on template evaluation to treat a string as markup.
+(define homepage-template (build-path pilot "template.html"))
+(define original-template (file->string homepage-template))
+(define toc-marker "<!-- STATIC_TOC -->")
+(define toc-fragment (file->string (build-path pilot "static-toc.html")))
+(cond
+  [(string-contains? original-template toc-marker)
+   (display-to-file (string-replace original-template toc-marker
+                                   (string-append "<!-- STATIC_TOC_START -->" toc-fragment "<!-- STATIC_TOC_END -->"))
+                    homepage-template #:exists 'truncate/replace)]
+  [(regexp-match? #px"(?s:<!-- STATIC_TOC_START -->.*?<!-- STATIC_TOC_END -->)" original-template)
+   (display-to-file
+    (regexp-replace #px"(?s:<!-- STATIC_TOC_START -->.*?<!-- STATIC_TOC_END -->)" original-template
+                    (lambda (_) (string-append "<!-- STATIC_TOC_START -->" toc-fragment "<!-- STATIC_TOC_END -->")))
+    homepage-template #:exists 'truncate/replace)]
+  [else (error 'stage "Missing static TOC marker")])
