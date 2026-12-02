@@ -1,0 +1,8 @@
+#hash((stage . "pollen-pilot/stage.rkt")
+      (verify . "pollen-pilot/verify.rkt")
+      (chapter-link . #px"^(?:(?:[.][.]/|/)?ch/[^#?]+|[^/:?#]+[.]html)(?:[?#].*)?$")
+      (files . (("pollen-pilot/index.html.pm" "index.html.pm")
+                ("pollen-pilot/template.html" "template.html")
+                ("assets" "assets")
+                ("docs/CNAME" "CNAME")
+                ("docs/og.png" "og.png"))))

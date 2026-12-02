@@ -1,11 +1,18 @@
-# Pollen pilot
+# Folio publication adapter
 
-This isolated experiment does not replace the production Node build or change deployed URLs.
-
-Install Racket and Pollen (`raco pkg install --auto pollen`), then run from this directory:
+Run the following from the book root with full Racket 9.3. The same Folio commit
+is pinned in [CI](../.github/workflows/book-validation.yml).
 
 ```sh
-raco pollen render index.html.pm
+git clone https://github.com/turlamai/folio.git /tmp/fundamentals-folio
+git -C /tmp/fundamentals-folio checkout --detach bde428868301d92b85bafacdc5801ad6c614b11d
+export PLTUSERHOME=$(mktemp -d)
+/tmp/fundamentals-folio/scripts/install
+raco folio build
+raco folio check
+python3 -m http.server 8765 --directory dist
 ```
 
-Inspect `index.html` with `style.css`. The initial page is a smoke fixture, not migrated chapter content. Colors and layout are provisional values from the existing book design contract, subject to verification against the current family standard. Preserve chapter URLs and all existing features before switching production. Author: 吉人; public account: TurLamAI.
+Use a new target with `raco folio --output <path> build` to rebuild while the
+previous output is still present. The manuscript adapter owns the book's URLs
+and editorial checks. Folio owns reading, styling, indexing and rendering.

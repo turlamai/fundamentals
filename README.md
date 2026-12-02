@@ -18,35 +18,27 @@
 
 ## 本地构建与预览
 
-安装 Racket 后，在仓库根目录执行：
+使用 Racket 9.3 完整发行版。按[构建指南](pollen-pilot/README.md)安装固定版本的 Folio，再到书籍仓运行：
 
-```bash
-raco pkg install --auto pollen
-racket pollen-pilot/stage.rkt
-cd pollen-pilot
-raco pollen render index.html.pm
-for f in ch/*.html.pmd; do raco pollen render "$f"; done
-cp -a ../assets .
-cp ../docs/CNAME ../docs/og.png .
-cd ..
-racket pollen-pilot/verify.rkt
+```sh
+raco folio build
+raco folio check
 python3 scripts/verify-examples.py
-python3 -m http.server 8765 --directory pollen-pilot
+python3 -m http.server 8765 --directory dist
 ```
 
-访问 http://localhost:8765/。Node.js 仅用于阅读器 JavaScript 语法和浏览器自动化检查，不是出版依赖。
+访问 `http://localhost:8765/`。Node.js 用于阅读器自动化验证。
 
 ## 部署
 
 Pollen 生成纯静态多页书站，保留 28 个内容页和 18 个历史章节重定向。生产构建工作流生成 `dist/`，保留域名配置、插图、共享阅读器和 OG 图片。
 
-迁移期间 GitHub Pages 仍保留 main + `/docs` 的旧发布快照；生产发布源切换并验证之前，不删除此快照。自定义域名仍为 `fundamentals.jrtx.site`。
+自定义域名为 `fundamentals.jrtx.site`。GitHub Actions 从默认分支验证并发布 `dist/`。
+`docs/` 保留旧版本发布快照，可用于恢复 Pages 的旧发布源。
 
 ## 设计契约
 
-- 视觉令牌对齐家族标准：`tlai-product/references/design-standard.md`（修订 2026-11-minimal-family，§8 长文与书籍站点基线）与 `turlamai/racket-programming` 的 `design/DESIGN.md`（2026-11-11 契约）。令牌值单一真源是 `pollen-pilot/style.css`（亮暗成对），不在文档复制数值表。
-- 组件语义沿用家族词汇：FeedbackBox（有帮助/反馈问题/编辑本章/读者反馈）、ChapterNav（上一章/返回目录/下一章，跨部翻页标明所属部，正文末尾固定）、侧栏当前章 accent 标亮、代码块双主题深底「展品」式、全文搜索（⌘K 或 /，↑↓ Enter）、正文字号三档、SelectionPill（选中浮出「反馈这段」）。
-- 已记录例外：Racket + Pollen 静态出版；共享 vanilla JavaScript 阅读器；无自托管字体（系统栈）。
+参见[书籍设计契约和实际预览](design/DESIGN.md)。阅读器和排版随固定版本的 Folio 一起更新。
 
 ## 写作规范
 
@@ -59,7 +51,7 @@ Pollen 生成纯静态多页书站，保留 28 个内容页和 18 个历史章�
 
 - 排版遵循 tlai-note 共享创作规范（盘古之白、段落 50-160 字、标题层级、加粗与 CJK 边界等）；
 - 交付前以 `node --experimental-strip-types ~/Sync/ZCode/skills/tlai-note/scripts/lint.ts --mode=format` 全量检查；
-- 源文件为 `chapters/*.md`，改内容只改 md，再运行 Pollen 出版流程；`docs/` 暂保留为旧发布快照。
+- 源文件为 `chapters/*.md`，改内容只改 md，再运行 Folio 出版流程；`docs/` 暂保留为旧发布快照。
 
 ## 状态
 
