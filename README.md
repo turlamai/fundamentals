@@ -18,27 +18,35 @@
 
 ## 本地构建与预览
 
+安装 Racket 后，在仓库根目录执行：
+
 ```bash
-npm ci
-npm run build   # 生成多页静态站：docs/index.html + docs/ch/*.html + style.css / app.js / search.js
+raco pkg install --auto pollen
+racket pollen-pilot/stage.rkt
+cd pollen-pilot
+raco pollen render index.html.pm
+for f in ch/*.html.pmd; do raco pollen render "$f"; done
+cp -a ../assets .
+cp ../docs/CNAME ../docs/og.png .
+cd ..
+racket pollen-pilot/verify.rkt
+python3 scripts/verify-examples.py
+python3 -m http.server 8765 --directory pollen-pilot
 ```
 
-预览直接用浏览器打开 `docs/index.html`（或 `npx serve docs`）。
+访问 http://localhost:8765/。Node.js 仅用于阅读器 JavaScript 语法和浏览器自动化检查，不是出版依赖。
 
 ## 部署
 
-站点是纯静态多页书站（封面 + 每章一页，对齐 racket-programming 架构），任意静态托管皆可。GitHub Pages 路线（已配置）：
+Pollen 生成纯静态多页书站，保留 28 个内容页和 18 个历史章节重定向。生产构建工作流生成 `dist/`，保留域名配置、插图、共享阅读器和 OG 图片。
 
-1. 仓库 `turlamai/fundamentals`，Pages 源为 main + `/docs`；
-2. 构建产物：`docs/index.html`（封面与全书目录）+ `docs/ch/*.html`（28 个章节页）+ `style.css` / `app.js` / `search.js`（共享）+ `og.png`；
-3. 自定义域名 `fundamentals.jrtx.site`：`docs/CNAME` 文件 + DNS CNAME 记录（`fundamentals` → `turlamai.github.io`，仅 DNS 灰云）；
-4. DNS 生效后 GitHub 自动签发证书，开启 Enforce HTTPS。旧域名深链由 DNS/仓库改名后的 GitHub 自动重定向承接。
+迁移期间 GitHub Pages 仍保留 main + `/docs` 的旧发布快照；生产发布源切换并验证之前，不删除此快照。自定义域名仍为 `fundamentals.jrtx.site`。
 
 ## 设计契约
 
-- 视觉令牌对齐家族标准：`tlai-product/references/design-standard.md`（修订 2026-11-minimal-family，§8 长文与书籍站点基线）与 `turlamai/racket-programming` 的 `design/DESIGN.md`（2026-11-11 契约）。令牌值单一真源是 `build.mjs` 内的 CSS（亮暗成对），不在文档复制数值表。
+- 视觉令牌对齐家族标准：`tlai-product/references/design-standard.md`（修订 2026-11-minimal-family，§8 长文与书籍站点基线）与 `turlamai/racket-programming` 的 `design/DESIGN.md`（2026-11-11 契约）。令牌值单一真源是 `pollen-pilot/style.css`（亮暗成对），不在文档复制数值表。
 - 组件语义沿用家族词汇：FeedbackBox（有帮助/反馈问题/编辑本章/读者反馈）、ChapterNav（上一章/返回目录/下一章，跨部翻页标明所属部，正文末尾固定）、侧栏当前章 accent 标亮、代码块双主题深底「展品」式、全文搜索（⌘K 或 /，↑↓ Enter）、正文字号三档、SelectionPill（选中浮出「反馈这段」）。
-- 已记录例外：纯静态多页站无构建框架（build.mjs 一次生成全部页面）；内联 vanilla JS 约 300 行；无自托管字体（系统栈）。
+- 已记录例外：Racket + Pollen 静态出版；共享 vanilla JavaScript 阅读器；无自托管字体（系统栈）。
 
 ## 写作规范
 
@@ -51,7 +59,7 @@ npm run build   # 生成多页静态站：docs/index.html + docs/ch/*.html + sty
 
 - 排版遵循 tlai-note 共享创作规范（盘古之白、段落 50-160 字、标题层级、加粗与 CJK 边界等）；
 - 交付前以 `node --experimental-strip-types ~/Sync/ZCode/skills/tlai-note/scripts/lint.ts --mode=format` 全量检查；
-- 源文件为 `chapters/*.md`，`docs/` 为构建产物，改内容只改 md 再重新 build。
+- 源文件为 `chapters/*.md`，改内容只改 md，再运行 Pollen 出版流程；`docs/` 暂保留为旧发布快照。
 
 ## 状态
 

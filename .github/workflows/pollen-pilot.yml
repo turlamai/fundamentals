@@ -1,0 +1,79 @@
+name: Pollen pilot
+on:
+  push:
+    branches: [pollen-pilot]
+  pull_request:
+    paths:
+      - 'pollen-pilot/**'
+      - 'chapters/**'
+      - '.github/workflows/pollen-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pollen-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Racket
+        run: sudo apt-get update && sudo apt-get install -y racket
+      - name: Install Pollen
+        run: raco pkg install --auto --batch --no-docs pollen
+      - name: Verify table conversion module
+        run: raco test pollen-pilot/tables.rkt
+      - name: Check reader JavaScript syntax
+        run: node --check pollen-pilot/reader.js
+      - name: Stage chapters
+        run: racket pollen-pilot/stage.rkt
+      - name: Render pilot
+        working-directory: pollen-pilot
+        run: |
+          raco pollen render index.html.pm
+          for f in ch/*.html.pmd; do raco pollen render "$f"; done
+          test -s chapters.js
+          test -s index.html
+          for f in ch/*.html.pmd; do test -s "${f%.pmd}"; done
+          test "$(find ch -name '*.html.pmd' | wc -l)" -eq "$(find ../chapters -name '*.md' | wc -l)"
+      - name: Preserve original book assets
+        run: |
+          cp -a assets pollen-pilot/
+          cp docs/CNAME docs/og.png pollen-pilot/
+          diff -qr assets pollen-pilot/assets
+      - name: Verify rendered chapters and index
+        run: racket pollen-pilot/verify.rkt
+      - name: Browser reader smoke test
+        working-directory: pollen-pilot
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/book-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pollen-preview
+          path: |
+            pollen-pilot/index.html
+            pollen-pilot/style.css
+            pollen-pilot/chapters.js
+            pollen-pilot/reader.js
+            pollen-pilot/assets/
+            pollen-pilot/CNAME
+            pollen-pilot/og.png
+            pollen-pilot/ch/*.html
+            !pollen-pilot/ch/template.html
+      - name: Upload visual review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-review
+          path: pollen-pilot/visual-review/
+          if-no-files-found: warn

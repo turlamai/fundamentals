@@ -1,0 +1,71 @@
+name: Pollen production Pages build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pollen-production-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Racket and Pollen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y racket
+          raco pkg install --auto --batch --no-docs pollen
+      - name: Render publication
+        run: |
+          racket pollen-pilot/stage.rkt
+          cd pollen-pilot
+          raco pollen render index.html.pm
+          for f in ch/*.html.pmd; do raco pollen render "$f"; done
+      - name: Assemble and verify publication
+        run: |
+          cp -a assets pollen-pilot/
+          cp docs/CNAME docs/og.png pollen-pilot/
+          racket pollen-pilot/verify.rkt
+          mkdir -p dist/ch
+          cp pollen-pilot/index.html pollen-pilot/style.css pollen-pilot/chapters.js pollen-pilot/reader.js dist/
+          cp -a pollen-pilot/assets dist/
+          cp pollen-pilot/CNAME pollen-pilot/og.png dist/
+          for f in pollen-pilot/ch/*.html; do
+            test "$(basename "$f")" = template.html || cp "$f" dist/ch/
+          done
+          test "$(find dist/ch -name '*.html' | wc -l)" -eq 46
+          for f in chapters/*.md; do test -s "dist/ch/$(basename "${f%.md}").html"; done
+          test "$(grep -l 'http-equiv="refresh"' dist/ch/*.html | wc -l)" -eq 18
+          touch dist/.nojekyll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pollen-production-site
+          path: dist/
+          include-hidden-files: true
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy verified publication
+        id: deployment
+        uses: actions/deploy-pages@v4
