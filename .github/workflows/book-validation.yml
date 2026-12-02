@@ -15,7 +15,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y racket
-          raco pkg install --auto --batch pollen
+          raco pkg install --auto --batch --no-docs pollen
       - run: racket pollen-pilot/stage.rkt
       - name: Render publication
         working-directory: pollen-pilot
