@@ -5,7 +5,7 @@ is pinned in [CI](../.github/workflows/book-validation.yml).
 
 ```sh
 git clone https://github.com/turlamai/folio.git /tmp/fundamentals-folio
-git -C /tmp/fundamentals-folio checkout --detach 6d9b78f435b4861caf89cad2810c4c76f19d3183
+git -C /tmp/fundamentals-folio checkout --detach 94d2e5a269c4b0f31f3f4032bd3f2db9e6aac5f6
 export PLTUSERHOME=$(mktemp -d)
 /tmp/fundamentals-folio/scripts/install
 raco folio build
