@@ -5,11 +5,11 @@
     </marker>
   </defs>
   <rect width="920" height="560" fill="#f8f6f3"/>
-  <text x="40" y="34" font-size="13" font-weight="600" fill="#1a1a1a">文件住在一棵树上</text>
+  <text x="40" y="34" font-size="13" font-weight="600" fill="#1a1a1a">目录层级与路径解析</text>
 
   <!-- root -->
   <rect x="340" y="60" width="240" height="56" rx="12" fill="#e8e6e3" stroke="#4a4a4a" stroke-width="1.5"/>
-  <text x="460" y="94" font-size="11" font-weight="600" fill="#1a1a1a" text-anchor="middle">电脑的磁盘（根目录）</text>
+  <text x="460" y="94" font-size="11" font-weight="600" fill="#1a1a1a" text-anchor="middle">示例目录树的根 /</text>
 
   <!-- level 2 -->
   <rect x="100" y="180" width="180" height="56" rx="12" fill="#e8e6e3" stroke="#d97757" stroke-width="2"/>
@@ -46,9 +46,9 @@
   <!-- path annotation -->
   <rect x="640" y="300" width="240" height="110" rx="12" fill="#f4e4c1" stroke="#d97757" stroke-width="1.5" stroke-dasharray="8,4"/>
   <text x="760" y="330" font-size="11" font-weight="600" fill="#1a1a1a" text-anchor="middle">路径就是这个文件的地址</text>
-  <text x="760" y="356" font-size="10" fill="#d97757" text-anchor="middle">桌面/invoices/quote-2026.pdf</text>
-  <text x="760" y="380" font-size="8" fill="#6a6a6a" text-anchor="middle">从树根走到它的路线，全球唯一</text>
+  <text x="760" y="356" font-size="10" fill="#d97757" text-anchor="middle">/桌面/invoices/quote-2026.pdf</text>
+  <text x="760" y="380" font-size="8" fill="#6a6a6a" text-anchor="middle">在当前名称空间中定位对象</text>
   <path d="M 135 476 L 135 505 L 700 505 L 700 414" fill="none" stroke="#4a4a4a" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
 
-  <text x="40" y="540" font-size="9" fill="#6a6a6a">橙色描边的那条链，就是这个文件从根目录走下来的完整路径。</text>
+  <text x="40" y="540" font-size="9" fill="#6a6a6a">橙色描边表示从示例根目录开始解析的路径；其他设备可以使用相同路径。</text>
 </svg>
