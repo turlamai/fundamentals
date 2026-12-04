@@ -125,6 +125,7 @@
 | Parameter（参数） | 模型内部参与计算的可学习数值 |
 | Token / Tokenizer | 模型处理的序列单位 / 分词器 |
 | Context Window（上下文窗口） | 单次模型处理的 Token 容量范围 |
+| KV Cache（键值缓存） | 保存注意力计算所需的历史键和值，以减少重复计算（第 2、11 章） |
 | Training / Inference | 训练 / 推理，分别涉及参数学习与使用 |
 | Embedding（嵌入向量） | 将数据表示为数值向量 |
 | RAG（Retrieval-Augmented Generation） | 检索增强生成 |
