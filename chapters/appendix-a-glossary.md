@@ -18,7 +18,7 @@
 | 构建 / 发布 / 部署 | 生成了什么、确认了哪个版本、目标环境实际运行什么？ | 第 13、18 章 |
 | 备份 / 复制 / 同步 | 如何恢复历史状态、如何维持副本与当前状态一致？ | 第 17 章 |
 | 认证 / 授权 | 请求者是谁、是否允许进行这项操作？ | 第 19 章 |
-| 加密 / 哈希 / 签名 | 需要保密、验证内容还是验证可信来源？ | 第 20 章 |
+| 加密 / 哈希 / 签名 | 需要保护机密性、验证内容一致性还是认证来源？ | 第 20 章 |
 
 ## 平台与硬件（第 1—2 章）
 
@@ -88,7 +88,7 @@
 | Index（索引） | 支持高效查询的数据结构 |
 | Transaction（事务） | 作为逻辑工作单元执行的数据库操作 |
 | ACID | 原子性、一致性、隔离性、持久性 |
-| Backup / Replication | 备份 / 复制，分别服务恢复及数据副本同步等目的 |
+| Backup / Replication / Synchronization | 备份 / 复制 / 同步，分别侧重历史恢复、实例副本和多处状态一致 |
 | RPO / RTO | 恢复点目标 / 恢复时间目标 |
 
 ## 网络与云（第 9—10 章）
@@ -158,7 +158,7 @@
 | TCO（Total Cost of Ownership） | 总拥有成本 |
 | ADR（Architecture Decision Record） | 架构决策记录 |
 | MVP（Minimum Viable Product） | 最小可行产品 |
-| SLI / SLO / SLA | 服务等级指标 / 目标 / 协议 |
+| SLI / SLO / SLA | 可测量的服务等级指标 / 指标目标 / 服务等级协议 |
 | SRE（Site Reliability Engineering） | 站点可靠性工程 |
 | Runbook（运行手册） | 记录常见运维操作及处置步骤的文档 |
 | Incident / Postmortem | 事故 / 事后复盘 |
@@ -179,11 +179,11 @@
 | MFA（Multi-factor Authentication） | 多因素认证 |
 | SQL Injection / XSS / CSRF | SQL 注入 / 跨站脚本 / 跨站请求伪造 |
 | Encryption（加密） | 使用密钥将明文转换为密文的机制 |
-| Hash（哈希） | 将输入映射为固定长度摘要的函数 |
+| Cryptographic Hash（密码学哈希） | 将输入映射为固定长度摘要，并满足相应计算安全属性的函数 |
 | AEAD | 带关联数据的认证加密 |
 | MAC（Message Authentication Code） | 使用秘密密钥生成的消息认证码 |
 | Digital Signature（数字签名） | 利用私钥签名、公钥验证的机制 |
-| Salt / Nonce | 盐 / 按算法要求使用的单次值 |
+| Salt / Nonce | 盐用于区分密码派生等计算；nonce 按具体算法的唯一性或随机性要求使用 |
 | PKI（Public Key Infrastructure） | 公钥基础设施 |
 | E2EE（End-to-end Encryption） | 端到端加密 |
 | Cookie | 浏览器按规则保存并发送的 HTTP 状态数据 |
