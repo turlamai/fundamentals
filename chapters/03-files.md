@@ -18,13 +18,14 @@ NTFS、APFS 和 ext4 都是常见文件系统。它们在大小写敏感性、�
 
 | 类型 | 示例 |
 |---|---|
-| Windows 绝对路径 | C:\Users\alice\project\README.md |
-| macOS 或 Linux 绝对路径 | /home/alice/project/README.md |
+| Windows 绝对路径 | `C:\Users\alice\project\README.md` |
+| macOS 绝对路径 | `/Users/alice/project/README.md` |
+| Linux 绝对路径 | `/home/alice/project/README.md` |
 | 相对路径 | config/settings.json |
 | 当前目录 | . |
 | 上级目录 | .. |
 
-Windows 支持卷盘符、挂载点及 UNC 网络路径；类 Unix 系统通常把多个文件系统挂载在统一的目录层级中。路径描述的是逻辑位置，不是固定的物理存储地址。
+Windows 支持卷盘符、挂载点及 UNC 网络路径；类 Unix 系统通常把多个文件系统挂载在统一的目录层级中。路径描述的是逻辑位置，不是固定的物理存储地址。绝对路径也只在指定系统的名称空间及其当前状态中定位对象，并非全球唯一；两台电脑可以拥有完全相同的绝对路径。
 
 路径与文件对象也不总是一对一关系。符号链接（Symbolic Link）引用另一个路径，硬链接（Hard Link）可以使多个名称引用同一个文件对象。删除某个链接与删除其目标并不是同一操作，复制工具是否跟随符号链接也取决于具体规则。
 
