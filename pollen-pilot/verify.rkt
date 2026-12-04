@@ -12,7 +12,7 @@
   (check (= 2 (length answer-sections)) "Expected one comprehensive-practice section")
   (define (numbered-items source)
     (map (lambda (m) (string->number (cadr m)))
-         (regexp-match* #px"(?m:^([0-9]+)\\. [^\\r\\n]+)" source #:match-select values)))
+         (regexp-match* #px"(?m:^([0-9]+)\\. [^ \t\r\n][^\r\n]*)" source #:match-select values)))
   (define expected (range 1 51))
   (check (equal? (numbered-items (car sections)) expected)
          "Expected review questions numbered consecutively 1 through 50")
