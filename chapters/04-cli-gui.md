@@ -64,7 +64,7 @@ git --version
 $LASTEXITCODE
 ```
 
-git --version 需要预先安装 Git。若程序没有安装，应记录错误，不必为了练习安装额外软件。退出码应紧接目标外部命令读取；PowerShell 的 $LASTEXITCODE 不适用于解释所有 cmdlet 的结果。
+git --version 需要预先安装 Git。若程序没有安装，应记录命令查找错误，不必为了练习安装额外软件。退出码应紧接已执行的目标外部命令读取；PowerShell 中若外部程序根本未启动，$LASTEXITCODE 可能仍是先前命令留下的值。它也不适用于解释所有 cmdlet 的结果。
 
 ## 六、自动化与 Agent
 
