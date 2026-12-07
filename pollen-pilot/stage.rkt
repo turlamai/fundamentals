@@ -57,5 +57,5 @@
 (define homepage-template (build-path pilot "template.html"))
 (define original-template (file->string homepage-template))
 (check (string-contains? original-template "<!-- STATIC_TOC -->") "Missing static TOC marker")
-(display-to-file (string-replace original-template "<!-- STATIC_TOC -->" (static-directory entries))
+(display-to-file (string-replace original-template "<!-- STATIC_TOC -->" (grouped-directory entries (call-with-input-file "pollen-pilot/directory.rktd" read)))
                  homepage-template #:exists 'truncate/replace)
