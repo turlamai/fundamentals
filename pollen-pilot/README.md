@@ -5,7 +5,7 @@ is pinned in [CI](../.github/workflows/book-validation.yml).
 
 ```sh
 git clone https://github.com/turlamai/folio.git /tmp/fundamentals-folio
-git -C /tmp/fundamentals-folio checkout --detach b95ea4698fab69908b17ecd006f77bd400c6fb16
+git -C /tmp/fundamentals-folio checkout --detach a8f2f6ec3ac02125bc986053fb3a5be9de05278a
 export PLTUSERHOME=$(mktemp -d)
 /tmp/fundamentals-folio/scripts/install
 raco folio build
@@ -20,3 +20,5 @@ and editorial checks. Folio owns reading, styling, indexing and rendering.
 The homepage directory uses Folio's `grouped-directory` and the book-owned
 `pollen-pilot/directory.rktd` outline. Keep all 28 entries exactly once; the
 chapter index and 18 historical redirects are independent of grouping.
+
+The shared Chromium checks now require the grouped directory, exercise keyboard opening/closing of every group without JavaScript, compare chapter URLs with the index, check expanded layout at 390/900/1440 px and capture expanded homepage screenshots in both themes. This is browser coverage, not certification on physical devices or assistive technology.
